@@ -124,14 +124,14 @@ export default function Security(props: Props) {
             </div>
 
             <ManageTwoFactor
-                canManageTwoFactor={props.canManageTwoFactor}
-                requiresConfirmation={props.requiresConfirmation}
-                twoFactorEnabled={props.twoFactorEnabled}
+                canManageTwoFactor={props.canManageTwoFactor ?? false}
+                requiresConfirmation={props.requiresConfirmation ?? false}
+                twoFactorEnabled={props.twoFactorEnabled ?? false}
             />
 
             <ManagePasskeys
-                canManagePasskeys={props.canManagePasskeys}
-                passkeys={props.passkeys}
+                canManagePasskeys={props.canManagePasskeys ?? false}
+                passkeys={props.passkeys ?? []}
             />
         </>
     );
