@@ -23,14 +23,21 @@ services:
   vite:
     build:
       context: .
-      dockerfile: docker/Dockerfile.node
+      dockerfile: docker/Dockerfile
     container_name: ${APP_SLUG:-app}-vite
     working_dir: /var/www
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    environment:
+      CONTAINER_ROLE: vite
     volumes:
       - .:/var/www
+      - ./docker/php.ini:/usr/local/etc/php/conf.d/custom.ini
       - node-modules:/var/www/node_modules
     ports:
       - "${VITE_PORT:-5273}:5173"
+    depends_on:
+      postgres:
+        condition: service_healthy
     networks: [app-net]
 
   queue:
