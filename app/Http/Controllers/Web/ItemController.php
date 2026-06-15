@@ -9,6 +9,7 @@ use App\Http\Requests\StoreItemRequest;
 use App\Http\Requests\UpdateItemRequest;
 use App\Http\Resources\ItemResource;
 use App\Models\Item;
+use App\Repositories\CategoryRepository;
 use App\Services\ItemService;
 use App\Services\OrderService;
 use Illuminate\Http\RedirectResponse;
@@ -20,24 +21,34 @@ class ItemController extends BaseController
     public function __construct(
         private readonly ItemService $items,
         private readonly OrderService $order,
+        private readonly CategoryRepository $categories,
     ) {}
 
     public function index(Request $request): Response
     {
-        $items = $this->items->search($request->only('search'))
-            ->orderBy('order')
-            ->paginate(15)
-            ->withQueryString();
+        $query = $this->items->search($request->only('search'));
+
+        if ($request->filled('category')) {
+            $query->where('category_id', $request->string('category')->toString());
+        }
+
+        $items = $query->orderBy('order')->paginate(15)->withQueryString();
 
         return $this->render('item/index', [
             'items' => ItemResource::collection($items),
-            'filters' => ['search' => $request->string('search')->toString()],
+            'categories' => $this->categories->options(),
+            'filters' => [
+                'search' => $request->string('search')->toString(),
+                'category' => $request->string('category')->toString(),
+            ],
         ]);
     }
 
     public function create(): Response
     {
-        return $this->render('item/create');
+        return $this->render('item/create', [
+            'categories' => $this->categories->options(),
+        ]);
     }
 
     public function store(StoreItemRequest $request): RedirectResponse
@@ -51,6 +62,7 @@ class ItemController extends BaseController
     {
         return $this->render('item/edit', [
             'item' => ItemResource::make($item)->resolve(),
+            'categories' => $this->categories->options(),
         ]);
     }
 

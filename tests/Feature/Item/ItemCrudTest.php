@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\Category;
 use App\Models\Item;
 use App\Support\OwnerContext;
 
@@ -10,6 +11,26 @@ it('cria um item pela stack', function (): void {
 
     $this->assertSuccessRedirect($this->post('/items', ['name' => 'Novo Item']), '/items');
     $this->assertModelWasCreated('items', ['name' => 'Novo Item']);
+});
+
+it('cria item inativo com categoria quando is_active vem como "0"', function (): void {
+    $user = setupUserWithPermissions(['items create']);
+    $category = OwnerContext::actingAs($user, fn () => Category::factory()->create());
+
+    $this->assertSuccessRedirect(
+        $this->post('/items', [
+            'name' => 'Inativo',
+            'category_id' => $category->id,
+            'is_active' => '0',
+        ]),
+        '/items',
+    );
+
+    $this->assertModelWasCreated('items', [
+        'name' => 'Inativo',
+        'category_id' => $category->id,
+        'is_active' => false,
+    ]);
 });
 
 it('atualiza um item', function (): void {

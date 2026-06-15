@@ -9,3 +9,8 @@ export interface Item {
     updated_at: string | null;
     deleted_at: string | null;
 }
+
+export interface CategoryOption {
+    id: string;
+    name: string;
+}

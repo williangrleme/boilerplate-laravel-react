@@ -1,17 +1,23 @@
 import { Form, Head } from '@inertiajs/react';
 import ItemController from '@/actions/App/Http/Controllers/Web/ItemController';
+import { SelectField } from '@/components/form/select-field';
+import { TextField } from '@/components/form/text-field';
 import Heading from '@/components/heading';
-import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { Item } from '@/types/item';
+import type { CategoryOption, Item } from '@/types/item';
 
 interface Props {
     item: Item;
+    categories: CategoryOption[];
 }
 
-export default function ItemEdit({ item }: Props) {
+export default function ItemEdit({ item, categories }: Props) {
+    const options = categories.map((category) => ({
+        value: category.id,
+        label: category.name,
+    }));
+
     return (
         <>
             <Head title="Editar item" />
@@ -29,26 +35,42 @@ export default function ItemEdit({ item }: Props) {
                 >
                     {({ processing, errors }) => (
                         <>
-                            <div className="grid gap-2">
-                                <Label htmlFor="name">Nome</Label>
-                                <Input
-                                    id="name"
-                                    name="name"
-                                    defaultValue={item.name}
-                                    required
-                                    autoFocus
-                                />
-                                <InputError message={errors.name} />
-                            </div>
+                            <TextField
+                                label="Nome"
+                                name="name"
+                                defaultValue={item.name}
+                                required
+                                autoFocus
+                                error={errors.name}
+                            />
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="description">Descrição</Label>
-                                <Input
-                                    id="description"
-                                    name="description"
-                                    defaultValue={item.description ?? ''}
+                            <TextField
+                                label="Descrição"
+                                name="description"
+                                defaultValue={item.description ?? ''}
+                                error={errors.description}
+                            />
+
+                            <SelectField
+                                label="Categoria"
+                                name="category_id"
+                                options={options}
+                                defaultValue={item.category_id ?? undefined}
+                                placeholder="Sem categoria"
+                                error={errors.category_id}
+                            />
+
+                            <div className="flex items-center gap-2">
+                                <input type="hidden" name="is_active" value="0" />
+                                <input
+                                    id="is_active"
+                                    type="checkbox"
+                                    name="is_active"
+                                    value="1"
+                                    defaultChecked={item.is_active}
+                                    className="size-4 rounded border-input"
                                 />
-                                <InputError message={errors.description} />
+                                <Label htmlFor="is_active">Ativo</Label>
                             </div>
 
                             <Button type="submit" disabled={processing}>
