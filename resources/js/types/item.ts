@@ -4,6 +4,7 @@ export interface Item {
     name: string;
     description: string | null;
     is_active: boolean;
+    order: number;
     created_at: string | null;
     updated_at: string | null;
     deleted_at: string | null;

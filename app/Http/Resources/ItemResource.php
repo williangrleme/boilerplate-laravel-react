@@ -22,6 +22,7 @@ class ItemResource extends BaseResource
             'category_id' => $item->category_id,
             'name' => $item->name,
             'description' => $item->description,
+            'order' => $item->order,
         ];
     }
 }

@@ -10,18 +10,22 @@ use App\Http\Requests\UpdateItemRequest;
 use App\Http\Resources\ItemResource;
 use App\Models\Item;
 use App\Services\ItemService;
+use App\Services\OrderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Response;
 
 class ItemController extends BaseController
 {
-    public function __construct(private readonly ItemService $items) {}
+    public function __construct(
+        private readonly ItemService $items,
+        private readonly OrderService $order,
+    ) {}
 
     public function index(Request $request): Response
     {
         $items = $this->items->search($request->only('search'))
-            ->latest()
+            ->orderBy('order')
             ->paginate(15)
             ->withQueryString();
 
@@ -60,6 +64,15 @@ class ItemController extends BaseController
     public function destroy(Item $item): RedirectResponse
     {
         $this->items->delete($item);
+
+        return $this->redirectToRoute('items.index');
+    }
+
+    public function move(Request $request, Item $item): RedirectResponse
+    {
+        $validated = $request->validate(['order' => ['required', 'integer', 'min:1']]);
+
+        $this->order->moveToPosition($item, (int) $validated['order']);
 
         return $this->redirectToRoute('items.index');
     }

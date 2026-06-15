@@ -16,6 +16,7 @@ class PermissionMapper
     private const ACTION_MAP = [
         'store' => 'create',
         'update' => 'edit',
+        'move' => 'edit',
     ];
 
     public static function normalizeAction(string $action): string

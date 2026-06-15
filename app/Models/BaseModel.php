@@ -58,4 +58,14 @@ abstract class BaseModel extends Model implements AuditableContract
     {
         return (string) Str::of(class_basename($this))->kebab()->plural();
     }
+
+    /**
+     * Sibling group for ordering (used by the Sortable trait).
+     *
+     * @return list<string>
+     */
+    public function orderScopeFields(): array
+    {
+        return ['owner_id'];
+    }
 }
