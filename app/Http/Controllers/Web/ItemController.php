@@ -76,4 +76,11 @@ class ItemController extends BaseController
 
         return $this->redirectToRoute('items.index');
     }
+
+    public function active(Item $item): RedirectResponse
+    {
+        $this->items->update($item, ['is_active' => ! $item->is_active]);
+
+        return $this->redirectToRoute('items.index');
+    }
 }
