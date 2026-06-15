@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -43,7 +45,35 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'permissions' => $this->permissions($request->user()),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    /**
+     * Permissions grouped by resource: { resource: [action, ...] }.
+     *
+     * @return array<string, list<string>>
+     */
+    private function permissions(?Authenticatable $user): array
+    {
+        if (! $user instanceof User) {
+            return [];
+        }
+
+        $grouped = [];
+
+        foreach ($user->getAllPermissions() as $permission) {
+            $parts = explode(' ', (string) $permission->name, 2);
+
+            if (count($parts) !== 2) {
+                continue;
+            }
+
+            [$resource, $action] = $parts;
+            $grouped[$resource][] = $action;
+        }
+
+        return $grouped;
     }
 }
