@@ -2,7 +2,14 @@
 
 declare(strict_types=1);
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+
+use function Pest\Laravel\actingAs;
+
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 /*
@@ -46,7 +53,26 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * Seeds the given permissions, assigns them to a fresh role + user, and authenticates.
+ *
+ * @param  list<string>  $permissions
+ */
+function setupUserWithPermissions(array $permissions = [], string $role = 'Tester'): User
 {
-    // ..
+    foreach ($permissions as $name) {
+        Permission::findOrCreate($name, 'web');
+    }
+
+    $roleModel = Role::findOrCreate($role, 'web');
+    $roleModel->syncPermissions($permissions);
+
+    app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+    $user = User::factory()->create();
+    $user->assignRole($roleModel);
+
+    actingAs($user);
+
+    return $user;
 }
