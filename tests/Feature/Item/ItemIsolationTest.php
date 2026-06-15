@@ -13,7 +13,7 @@ it('lista apenas os itens do dono sem view-any', function (): void {
     OwnerContext::actingAs($owner, fn () => Item::factory()->count(2)->create());
     OwnerContext::actingAs($other, fn () => Item::factory()->count(3)->create());
 
-    expect(Item::count())->toBe(2);
+    $this->assertCount(2, Item::all());
 });
 
 it('lista todos os itens com view-any', function (): void {
@@ -23,7 +23,7 @@ it('lista todos os itens com view-any', function (): void {
     OwnerContext::actingAs($admin, fn () => Item::factory()->count(2)->create());
     OwnerContext::actingAs($other, fn () => Item::factory()->count(3)->create());
 
-    expect(Item::count())->toBe(5);
+    $this->assertCount(5, Item::all());
 });
 
 it('atribui o owner automaticamente ao criar', function (): void {
@@ -31,5 +31,5 @@ it('atribui o owner automaticamente ao criar', function (): void {
 
     $item = Item::create(['name' => 'Teste']);
 
-    expect($item->owner_id)->toBe($user->id);
+    $this->assertSame($user->id, $item->owner_id);
 });

@@ -11,10 +11,10 @@ it('bloqueia com 403 quem nao tem a permissao', function (): void {
     $this->get('/items')->assertForbidden();
 });
 
-it('permite quem tem items index', function (): void {
+it('permite e renderiza o componente quem tem items index', function (): void {
     setupUserWithPermissions(['items index']);
 
-    $this->get('/items')->assertOk();
+    $this->assertInertiaComponent($this->get('/items'), 'item/index');
 });
 
 it('bloqueia destroy sem permissao mesmo podendo listar', function (): void {

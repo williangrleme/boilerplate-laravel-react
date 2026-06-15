@@ -10,6 +10,7 @@ use function Pest\Laravel\actingAs;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
+use Tests\InertiaTestTrait;
 use Tests\TestCase;
 
 /*
@@ -25,6 +26,7 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
+    ->use(InertiaTestTrait::class)
     ->in('Feature');
 
 /*
