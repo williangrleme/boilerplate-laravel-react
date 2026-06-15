@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+pattern='^(feat|fix|refactor|chore|docs|test|perf)(\([a-z0-9-]+\))?: .+'
+if ! grep -qE "$pattern" "$1"; then
+    echo "Mensagem de commit invalida."
+    echo "Use: tipo(escopo opcional): descricao"
+    echo "Tipos: feat|fix|refactor|chore|docs|test|perf"
+    exit 1
+fi

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -e
+
+if ! docker compose ps app --format '{{.State}}' 2>/dev/null | grep -q running; then
+    echo "pre-push: stack Docker fora do ar — testes pulados (o CI valida)."
+    exit 0
+fi
+
+docker compose exec -T app ./vendor/bin/phpstan analyse --no-progress
+docker compose exec -T app php artisan test

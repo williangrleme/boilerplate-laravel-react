@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -e
+
+if ! docker compose ps app --format '{{.State}}' 2>/dev/null | grep -q running; then
+    echo "pre-commit: stack Docker fora do ar — checks pulados (o CI valida)."
+    exit 0
+fi
+
+docker compose exec -T app ./vendor/bin/pint --test
+docker compose exec -T vite npm run lint:check
+docker compose exec -T vite npm run types:check
