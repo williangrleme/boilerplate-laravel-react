@@ -46,7 +46,7 @@ class ItemController extends BaseController
     public function edit(Item $item): Response
     {
         return $this->render('item/edit', [
-            'item' => ItemResource::make($item),
+            'item' => ItemResource::make($item)->resolve(),
         ]);
     }
 
