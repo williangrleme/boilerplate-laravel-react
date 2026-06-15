@@ -4,24 +4,33 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Models\Item;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Support\OwnerContext;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            PermissionSeeder::class,
+            RoleSeeder::class,
         ]);
+
+        $superAdmin = User::factory()->create([
+            'name' => 'Super Admin',
+            'email' => 'admin@example.test',
+        ]);
+        $superAdmin->assignRole('Super Admin');
+
+        $editor = User::factory()->create([
+            'name' => 'Editor',
+            'email' => 'editor@example.test',
+        ]);
+        $editor->assignRole('Editor');
+
+        OwnerContext::actingAs($editor, fn () => Item::factory()->count(3)->create());
+        OwnerContext::actingAs($superAdmin, fn () => Item::factory()->count(2)->create());
     }
 }
