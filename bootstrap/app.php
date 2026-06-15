@@ -17,12 +17,14 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
@@ -59,6 +61,8 @@ return Application::configure(basePath: dirname(__DIR__))
                     ResponseUtil::makeError('Recurso não encontrado.'), 404),
                 $e instanceof MethodNotAllowedHttpException => response()->json(
                     ResponseUtil::makeError('Método não permitido.'), 405),
+                $e instanceof HttpException && $e->getStatusCode() === 403 => response()->json(
+                    ResponseUtil::makeError('Você não tem permissão para esta ação.'), 403),
                 $e instanceof ValidateDeleteException => response()->json(
                     ResponseUtil::makeError($e->getMessage()), 409),
                 $e instanceof GenericException => response()->json(
