@@ -2,13 +2,22 @@
 
 declare(strict_types=1);
 
+use App\Exceptions\GenericException;
+use App\Exceptions\ValidateDeleteException;
+use App\Helpers\ResponseUtil;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -29,4 +38,27 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*'),
         );
+
+        $exceptions->render(function (Throwable $e, Request $request): ?JsonResponse {
+            if (! $request->is('api/*') && ! $request->expectsJson()) {
+                return null;
+            }
+
+            return match (true) {
+                $e instanceof ValidationException => response()->json(
+                    ResponseUtil::makeError($e->getMessage(), $e->errors()), 422),
+                $e instanceof AuthenticationException => response()->json(
+                    ResponseUtil::makeError('Não autenticado.'), 401),
+                $e instanceof ModelNotFoundException,
+                $e instanceof NotFoundHttpException => response()->json(
+                    ResponseUtil::makeError('Recurso não encontrado.'), 404),
+                $e instanceof MethodNotAllowedHttpException => response()->json(
+                    ResponseUtil::makeError('Método não permitido.'), 405),
+                $e instanceof ValidateDeleteException => response()->json(
+                    ResponseUtil::makeError($e->getMessage()), 409),
+                $e instanceof GenericException => response()->json(
+                    ResponseUtil::makeError($e->getMessage()), 400),
+                default => null,
+            };
+        });
     })->create();
