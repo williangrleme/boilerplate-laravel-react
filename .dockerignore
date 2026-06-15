@@ -1,0 +1,8 @@
+/node_modules
+/vendor
+/.git
+/storage/*.key
+/.env
+npm-debug.log
+/public/build
+/public/hot
