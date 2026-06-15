@@ -1,5 +1,6 @@
 export interface Item {
     id: string;
+    category_id: string | null;
     name: string;
     description: string | null;
     is_active: boolean;

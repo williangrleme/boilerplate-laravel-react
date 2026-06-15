@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Models\Category;
 use App\Models\Item;
 use App\Models\User;
 use App\Support\OwnerContext;
@@ -30,7 +31,14 @@ class DatabaseSeeder extends Seeder
         ]);
         $editor->assignRole('Editor');
 
-        OwnerContext::actingAs($editor, fn () => Item::factory()->count(3)->create());
-        OwnerContext::actingAs($superAdmin, fn () => Item::factory()->count(2)->create());
+        OwnerContext::actingAs($editor, function (): void {
+            $category = Category::factory()->create();
+            Item::factory()->count(3)->create(['category_id' => $category->id]);
+        });
+
+        OwnerContext::actingAs($superAdmin, function (): void {
+            $category = Category::factory()->create();
+            Item::factory()->count(2)->create(['category_id' => $category->id]);
+        });
     }
 }

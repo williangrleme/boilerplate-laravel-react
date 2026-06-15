@@ -19,6 +19,7 @@ class ItemResource extends BaseResource
 
         return [
             ...parent::toArray($request),
+            'category_id' => $item->category_id,
             'name' => $item->name,
             'description' => $item->description,
         ];

@@ -14,6 +14,7 @@ class UpdateItemRequest extends BaseRequest
         return [
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
+            'category_id' => ['nullable', 'string', 'exists:categories,id'],
             'is_active' => ['boolean'],
         ];
     }
