@@ -29,3 +29,26 @@ it('deixa o cpf nulo sem encriptar', function (): void {
 
     $this->assertNull(DB::table('users')->where('id', $user->id)->value('cpf'));
 });
+
+it('encripta o email no banco e devolve em claro pelo model', function (): void {
+    $user = User::factory()->create(['email' => 'pessoa@example.test']);
+
+    $raw = DB::table('users')->where('id', $user->id)->value('email');
+
+    $this->assertNotSame('pessoa@example.test', $raw);
+    $this->assertSame('pessoa@example.test', $user->fresh()->email);
+});
+
+it('faz login por blind index ignorando a caixa do email', function (): void {
+    User::factory()->create([
+        'email' => 'Pessoa@Example.test',
+        'password' => 'secret123',
+    ]);
+
+    $token = auth('api')->attempt([
+        'email' => 'pessoa@example.test',
+        'password' => 'secret123',
+    ]);
+
+    $this->assertIsString($token);
+});

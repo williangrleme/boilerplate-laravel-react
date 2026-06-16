@@ -6,7 +6,7 @@ namespace App\Concerns;
 
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Validation\Rule;
+use Spatie\LaravelCipherSweet\Rules\EncryptedUniqueRule;
 
 trait ProfileValidationRules
 {
@@ -46,8 +46,8 @@ trait ProfileValidationRules
             'email',
             'max:255',
             $userId === null
-                ? Rule::unique(User::class)
-                : Rule::unique(User::class)->ignore($userId),
+                ? new EncryptedUniqueRule(User::class, 'email_index')
+                : (new EncryptedUniqueRule(User::class, 'email_index'))->ignore($userId),
         ];
     }
 }

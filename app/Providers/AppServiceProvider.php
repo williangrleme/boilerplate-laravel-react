@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Auth\CipherSweetUserProvider;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Hashing\Hasher;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Application;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -31,6 +36,15 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        Auth::provider('ciphersweet', function (Application $app, array $config): CipherSweetUserProvider {
+            /** @var Hasher $hasher */
+            $hasher = $app->make('hash');
+            /** @var class-string<Model> $model */
+            $model = $config['model'];
+
+            return new CipherSweetUserProvider($hasher, $model);
+        });
     }
 
     /**

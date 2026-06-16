@@ -17,6 +17,7 @@ use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use ParagonIE\CipherSweet\BlindIndex;
 use ParagonIE\CipherSweet\EncryptedRow;
+use ParagonIE\CipherSweet\Transformation\Lowercase;
 use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 use Spatie\LaravelCipherSweet\Concerns\UsesCipherSweet;
 use Spatie\LaravelCipherSweet\Contracts\CipherSweetEncrypted;
@@ -81,8 +82,10 @@ class User extends Authenticatable implements CipherSweetEncrypted, JWTSubject, 
     public static function configureCipherSweet(EncryptedRow $encryptedRow): void
     {
         $encryptedRow
+            ->addTextField('email')
             ->addOptionalTextField('cpf')
             ->addOptionalTextField('mobile_number')
+            ->addBlindIndex('email', new BlindIndex('email_index', [new Lowercase]))
             ->addBlindIndex('cpf', new BlindIndex('cpf_index'));
     }
 }

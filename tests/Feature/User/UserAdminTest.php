@@ -25,10 +25,10 @@ it('cria usuario com role e cpf encriptado', function (): void {
     ]);
 
     $this->assertSuccessRedirect($response, '/users');
-    $this->assertModelWasCreated('users', ['email' => 'novo@example.test']);
 
-    $novo = User::whereBlind('cpf', 'cpf_index', '11122233344')->first();
+    $novo = User::whereBlind('email', 'email_index', 'novo@example.test')->first();
     $this->assertNotNull($novo);
+    $this->assertSame('11122233344', $novo->cpf);
     $this->assertTrue($novo->hasRole('Editor'));
 });
 
